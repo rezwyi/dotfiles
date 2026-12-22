@@ -1,40 +1,39 @@
 ---
-- name: Download apt signing key for eza
-  ansible.builtin.get_url:
-    url: https://raw.githubusercontent.com/eza-community/eza/main/deb.asc
-    dest: /etc/apt/keyrings/gierens.asc
-    mode: "0644"
-    timeout: 60
-  register: __eza_key_download_status
-
-- name: Dearmor apt signing key for eza
-  ansible.builtin.command:
-    cmd: gpg --dearmor --yes --output /etc/apt/keyrings/gierens.gpg /etc/apt/keyrings/gierens.asc
-  when: __eza_key_download_status is changed
-
-- name: Set permissions on eza apt signing key
+- name: Remove leftover eza apt repository artifacts
   ansible.builtin.file:
-    path: /etc/apt/keyrings/gierens.gpg
-    owner: root
-    group: root
-    mode: "0644"
-  when: __eza_key_download_status is changed
+    path: "{{ __item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/gierens.list
+    - /etc/apt/keyrings/gierens.gpg
+    - /etc/apt/keyrings/gierens.asc
+  loop_control:
+    loop_var: __item
 
-- name: Adding apt repository for eza
-  ansible.builtin.apt_repository:
-    repo: deb [signed-by=/etc/apt/keyrings/gierens.gpg] http://deb.gierens.de stable main
-    state: present
-    filename: gierens
-
-- name: Set permissions on eza apt repository list
-  ansible.builtin.file:
-    path: /etc/apt/sources.list.d/gierens.list
-    owner: root
-    group: root
-    mode: "0644"
-
-- name: Install eza binary
+- name: Remove eza apt package
   ansible.builtin.apt:
     name: eza
-    state: present
-    update_cache: true
+    state: absent
+    purge: true
+
+- name: Download eza
+  ansible.builtin.get_url:
+    url: https://github.com/eza-community/eza/releases/download/v{{ dotfiles_eza_version }}/eza_x86_64-unknown-linux-gnu.tar.gz
+    dest: /tmp/eza-{{ dotfiles_eza_version }}-x86_64-unknown-linux-gnu.tar.gz
+    mode: "0644"
+    timeout: 60
+  register: __download_eza
+  until: __download_eza is succeeded
+  retries: 5
+  delay: 2
+
+- name: Install eza
+  ansible.builtin.unarchive:
+    src: /tmp/eza-{{ dotfiles_eza_version }}-x86_64-unknown-linux-gnu.tar.gz
+    dest: /usr/local/bin
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+    include:
+      - ./eza
