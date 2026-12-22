@@ -1,4 +1,15 @@
 ---
+- name: Ensure kitty supports lantern cursor shaders
+  ansible.builtin.assert:
+    that:
+      - dotfiles_kitty_version is version('0.50.0', '>=')
+    fail_msg: kitty-lantern-cursor requires kitty 0.50.0 or newer
+  when: dotfiles_kitty_lantern_cursor | bool
+
+- name: Setup shader-slang compiler
+  ansible.builtin.include_tasks: slang.yaml
+  when: dotfiles_kitty_lantern_cursor | bool
+
 - name: Ensure kitty directories exists
   ansible.builtin.file:
     path: "{{ __item }}"
@@ -8,6 +19,7 @@
     state: directory
   loop:
     - "{{ dotfiles_system_user_config_dir }}/kitty"
+    - "{{ dotfiles_system_user_config_dir }}/kitty/shaders"
     - "{{ dotfiles_system_user_local_share_dir }}/kitty.app"
     - "{{ dotfiles_system_user_local_share_dir }}/applications"
   loop_control:
@@ -44,6 +56,20 @@
     - kitten
   loop_control:
     loop_var: __item
+
+- name: Install lantern cursor shaders
+  ansible.builtin.copy:
+    src: "files/kitty/shaders/{{ __item }}"
+    dest: "{{ dotfiles_system_user_config_dir }}/kitty/shaders/{{ __item }}"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0644"
+  loop:
+    - lantern-cursor.slang
+    - lantern-cursor.pipeline
+  loop_control:
+    loop_var: __item
+  when: dotfiles_kitty_lantern_cursor | bool
 
 - name: Generate kitty config file
   ansible.builtin.template:
