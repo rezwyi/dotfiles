@@ -35,6 +35,8 @@ dotfiles_tmux_theme: solarized-light
 
 dotfiles_vim_nerdtree_version: bc606c4
 
+dotfiles_eza_version: 0.23.5
+
 dotfiles_kitty_version: 0.47.4
 dotfiles_kitty_theme: solarized-light
 dotfiles_kitty_font_family: monospace

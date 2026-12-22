@@ -44,6 +44,7 @@ dotfiles_k8s_k9s_version: 0.51.0
 dotfiles_k8s_k9s_theme: solarized-dark
 dotfiles_k8s_krew_version: 0.5.0
 dotfiles_k8s_kubectl_version: 1.37.1
+dotfiles_eza_version: 0.23.5
 dotfiles_testssl_sh_version: 3.2.4
 dotfiles_tmux_theme: solarized-dark
 dotfiles_kitty_version: 0.50.0
