@@ -46,7 +46,7 @@ dotfiles_kitty_window_rows: 48
 dotfiles_kitty_window_padding: 15
 dotfiles_kitty_background_opacity: "0.94"
 dotfiles_kitty_background_image: false
-dotfiles_kitty_lantern_cursor: true
+dotfiles_kitty_lantern_cursor: false
 
 dotfiles_slang_version: 2026.23.1
 dotfiles_slang_install_dir: /opt/shader-slang
