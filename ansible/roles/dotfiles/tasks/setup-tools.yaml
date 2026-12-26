@@ -14,8 +14,11 @@
 - name: Setup Python
   ansible.builtin.include_tasks: setup-tools/python.yaml
 
-- name: Setup Vim
-  ansible.builtin.include_tasks: setup-tools/vim.yaml
+- name: Setup Go
+  ansible.builtin.include_tasks: setup-tools/golang.yaml
+
+- name: Setup Neovim
+  ansible.builtin.include_tasks: setup-tools/neovim.yaml
 
 - name: Setup Tmux
   ansible.builtin.include_tasks: setup-tools/tmux.yaml

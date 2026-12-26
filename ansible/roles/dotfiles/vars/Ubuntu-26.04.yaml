@@ -10,16 +10,25 @@ dotfiles_dist_packages:
   - curl
   - duf
   - fastfetch
+  - fd-find
   - flameshot
+  - fontconfig
   - gnupg
   - htop
+  - imagemagick
   - ipcalc
   - jq
   - most
   - nmap
+  - nodejs
+  - npm
   - openvpn
+  - python3-pynvim
+  - ripgrep
+  - shellcheck
   - tcpdump
   - tmux
+  - unzip
   - vim
   - wget
   - wireshark

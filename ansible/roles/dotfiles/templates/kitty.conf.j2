@@ -2,6 +2,7 @@
 ##
 font_family {{ dotfiles_kitty_font_family }}
 font_size {{ dotfiles_kitty_font_size }}
+symbol_map U+23FB-U+23FE,U+2665,U+26A1,U+2B58,U+E000-U+F8FF,U+F0000-U+FFFFD,U+100000-U+10FFFD JetBrainsMono Nerd Font
 
 ## Window
 ##
@@ -31,6 +32,45 @@ custom_shaders lantern-cursor
 tab_bar_style powerline
 tab_bar_edge top
 tab_powerline_style slanted
+
+## Terminal
+##
+term xterm-kitty
+editor nvim
+shell_integration enabled
+copy_on_select clipboard
+clipboard_control write-clipboard write-primary read-clipboard read-primary
+allow_hyperlinks yes
+scrollback_pager nvim --cmd 'set eventignore=FileType' +'nnoremap q ZQ' +'call nvim_open_term(0, {})' +'set nomodified nolist' +'$' -
+scrollback_pager_history_size 64
+undercurl_style thin-sparse
+
+## Remote control for Neovim
+##
+allow_remote_control socket-only
+listen_on unix:/tmp/dotfiles-kitty
+
+## Smart-splits.nvim
+##
+map ctrl+j neighboring_window bottom
+map ctrl+k neighboring_window top
+map ctrl+h neighboring_window left
+map ctrl+l neighboring_window right
+
+map --when-focus-on var:IS_NVIM ctrl+j
+map --when-focus-on var:IS_NVIM ctrl+k
+map --when-focus-on var:IS_NVIM ctrl+h
+map --when-focus-on var:IS_NVIM ctrl+l
+
+map --when-focus-on var:IS_NVIM alt+j
+map --when-focus-on var:IS_NVIM alt+k
+map --when-focus-on var:IS_NVIM alt+h
+map --when-focus-on var:IS_NVIM alt+l
+
+map alt+j kitten relative_resize.py down 3
+map alt+k kitten relative_resize.py up 3
+map alt+h kitten relative_resize.py left 3
+map alt+l kitten relative_resize.py right 3
 
 ## Theme
 ##

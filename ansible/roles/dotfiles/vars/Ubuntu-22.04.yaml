@@ -15,11 +15,20 @@ dotfiles_dist_packages:
   - ipcalc
   - jq
   - most
+  - fd-find
+  - fontconfig
+  - imagemagick
   - neofetch
   - nmap
+  - nodejs
+  - npm
   - openvpn
+  - python3-pynvim
+  - ripgrep
+  - shellcheck
   - tcpdump
   - tmux
+  - unzip
   - vim
   - wget
   - wireshark
