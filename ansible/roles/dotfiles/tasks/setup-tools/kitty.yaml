@@ -1,4 +1,15 @@
 ---
+- name: Ensure kitty supports lantern cursor shaders
+  ansible.builtin.assert:
+    that:
+      - dotfiles_kitty_version is version('0.50.0', '>=')
+    fail_msg: kitty-lantern-cursor requires kitty 0.50.0 or newer
+  when: dotfiles_kitty_lantern_cursor | bool
+
+- name: Setup shader-slang compiler
+  ansible.builtin.include_tasks: slang.yaml
+  when: dotfiles_kitty_lantern_cursor | bool
+
 - name: Ensure kitty directories exists
   ansible.builtin.file:
     path: "{{ __item }}"
@@ -8,10 +19,58 @@
     state: directory
   loop:
     - "{{ dotfiles_system_user_config_dir }}/kitty"
+    - "{{ dotfiles_system_user_config_dir }}/kitty/shaders"
     - "{{ dotfiles_system_user_local_share_dir }}/kitty.app"
     - "{{ dotfiles_system_user_local_share_dir }}/applications"
+    - "{{ dotfiles_system_user_local_share_dir }}/fonts"
+    - "{{ dotfiles_system_user_local_share_dir }}/fonts/JetBrainsMonoNerd"
   loop_control:
     loop_var: __item
+
+- name: Download JetBrainsMono Nerd Font
+  ansible.builtin.get_url:
+    url: https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ dotfiles_nerd_font_version }}/JetBrainsMono.tar.xz
+    dest: /tmp/JetBrainsMono-nerd-font-{{ dotfiles_nerd_font_version }}.tar.xz
+    mode: "0644"
+    timeout: 60
+  register: __download_nerd_font
+  until: __download_nerd_font is succeeded
+  retries: 5
+  delay: 2
+
+- name: Install JetBrainsMono Nerd Font
+  ansible.builtin.unarchive:
+    src: /tmp/JetBrainsMono-nerd-font-{{ dotfiles_nerd_font_version }}.tar.xz
+    dest: "{{ dotfiles_system_user_local_share_dir }}/fonts/JetBrainsMonoNerd"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    remote_src: true
+
+- name: Refresh user font cache
+  become: true
+  become_user: "{{ dotfiles_system_username }}"
+  ansible.builtin.command:
+    argv:
+      - fc-cache
+      - -f
+      - "{{ dotfiles_system_user_local_share_dir }}/fonts/JetBrainsMonoNerd"
+  changed_when: false
+
+- name: Check ImageMagick magick binary
+  ansible.builtin.stat:
+    path: /usr/bin/magick
+  register: __imagemagick_magick
+
+- name: Install magick wrapper for ImageMagick 6
+  ansible.builtin.copy:
+    dest: "{{ dotfiles_system_user_local_bin_dir }}/magick"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      exec convert "$@"
+  when: not __imagemagick_magick.stat.exists
 
 - name: Download kitty
   ansible.builtin.get_url:
@@ -45,6 +104,20 @@
   loop_control:
     loop_var: __item
 
+- name: Install lantern cursor shaders
+  ansible.builtin.copy:
+    src: "files/kitty/shaders/{{ __item }}"
+    dest: "{{ dotfiles_system_user_config_dir }}/kitty/shaders/{{ __item }}"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0644"
+  loop:
+    - lantern-cursor.slang
+    - lantern-cursor.pipeline
+  loop_control:
+    loop_var: __item
+  when: dotfiles_kitty_lantern_cursor | bool
+
 - name: Generate kitty config file
   ansible.builtin.template:
     src: kitty.conf.j2
@@ -52,6 +125,29 @@
     owner: "{{ dotfiles_system_username }}"
     group: "{{ dotfiles_system_user_group }}"
     mode: "0644"
+
+- name: Install kitty SSH remote control config
+  ansible.builtin.copy:
+    src: files/kitty/ssh.conf
+    dest: "{{ dotfiles_system_user_config_dir }}/kitty/ssh.conf"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0644"
+
+- name: Check smart-splits Kitty resize kitten
+  ansible.builtin.stat:
+    path: "{{ dotfiles_system_user_local_share_dir }}/nvim/lazy/backend-kitty/kitten/relative_resize.py"
+  register: __kitty_relative_resize
+
+- name: Install Kitty relative resize kitten
+  ansible.builtin.copy:
+    src: "{{ dotfiles_system_user_local_share_dir }}/nvim/lazy/backend-kitty/kitten/relative_resize.py"
+    dest: "{{ dotfiles_system_user_config_dir }}/kitty/relative_resize.py"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0644"
+    remote_src: true
+  when: __kitty_relative_resize.stat.exists
 
 - name: Install kitty desktop entries
   ansible.builtin.copy:

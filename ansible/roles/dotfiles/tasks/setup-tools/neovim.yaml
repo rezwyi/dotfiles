@@ -1,0 +1,279 @@
+---
+- name: Download tree-sitter CLI
+  ansible.builtin.get_url:
+    url: https://github.com/tree-sitter/tree-sitter/releases/download/v{{ dotfiles_tree_sitter_version }}/tree-sitter-linux-x64.gz
+    dest: /tmp/tree-sitter-{{ dotfiles_tree_sitter_version }}-linux-x64.gz
+    mode: "0644"
+    timeout: 60
+  register: __download_tree_sitter
+  until: __download_tree_sitter is succeeded
+  retries: 5
+  delay: 2
+
+- name: Install tree-sitter CLI
+  ansible.builtin.shell: |
+    set -o pipefail
+    gzip -dc /tmp/tree-sitter-{{ dotfiles_tree_sitter_version }}-linux-x64.gz > /usr/local/bin/tree-sitter
+    chmod 0755 /usr/local/bin/tree-sitter
+  args:
+    executable: /bin/bash
+
+- name: Ensure tree-sitter CLI is executable
+  ansible.builtin.file:
+    path: /usr/local/bin/tree-sitter
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download Neovim
+  ansible.builtin.get_url:
+    url: https://github.com/neovim/neovim/releases/download/v{{ dotfiles_nvim_version }}/nvim-linux-x86_64.tar.gz
+    dest: /tmp/nvim-linux-x86_64-{{ dotfiles_nvim_version }}.tar.gz
+    mode: "0644"
+    timeout: 60
+  register: __download_nvim
+  until: __download_nvim is succeeded
+  retries: 5
+  delay: 2
+
+- name: Ensure Neovim install directory exists
+  ansible.builtin.file:
+    path: /opt/nvim-{{ dotfiles_nvim_version }}
+    owner: root
+    group: root
+    mode: "0755"
+    state: directory
+
+- name: Install Neovim
+  ansible.builtin.unarchive:
+    src: /tmp/nvim-linux-x86_64-{{ dotfiles_nvim_version }}.tar.gz
+    dest: /opt/nvim-{{ dotfiles_nvim_version }}
+    remote_src: true
+    owner: root
+    group: root
+    extra_opts:
+      - --strip-components=1
+
+- name: Create symbolic link for Neovim
+  ansible.builtin.file:
+    src: /opt/nvim-{{ dotfiles_nvim_version }}/bin/nvim
+    dest: /usr/local/bin/nvim
+    owner: root
+    group: root
+    state: link
+    force: true
+
+- name: Download npm
+  ansible.builtin.get_url:
+    url: https://registry.npmjs.org/npm/-/npm-{{ dotfiles_npm_version }}.tgz
+    dest: /tmp/npm-{{ dotfiles_npm_version }}.tgz
+    mode: "0644"
+    timeout: 60
+  register: __download_npm
+  until: __download_npm is succeeded
+  retries: 5
+  delay: 2
+
+- name: Ensure npm install directory exists
+  ansible.builtin.file:
+    path: "{{ dotfiles_system_user_local_share_dir }}/npm"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0755"
+    state: directory
+
+- name: Install npm
+  ansible.builtin.unarchive:
+    src: /tmp/npm-{{ dotfiles_npm_version }}.tgz
+    dest: "{{ dotfiles_system_user_local_share_dir }}/npm"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    remote_src: true
+
+- name: Install npm and npx launchers
+  ansible.builtin.copy:
+    dest: "{{ dotfiles_system_user_local_bin_dir }}/{{ __item }}"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      exec /usr/bin/node "{{ dotfiles_system_user_local_share_dir }}/npm/package/bin/{{ __item }}-cli.js" "$@"
+  loop:
+    - npm
+    - npx
+  loop_control:
+    loop_var: __item
+
+- name: Create symbolic link for fd
+  ansible.builtin.file:
+    src: /usr/bin/fdfind
+    dest: "{{ dotfiles_system_user_local_bin_dir }}/fd"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    state: link
+    force: true
+
+- name: Remove previous Vim configuration
+  ansible.builtin.file:
+    path: "{{ __item }}"
+    state: absent
+  loop:
+    - "{{ dotfiles_system_user_home_dir }}/.vimrc"
+    - "{{ dotfiles_system_user_home_dir }}/.vim"
+  loop_control:
+    loop_var: __item
+
+- name: Ensure Neovim config directories exist
+  ansible.builtin.file:
+    path: "{{ __item }}"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0755"
+    state: directory
+  loop:
+    - "{{ dotfiles_system_user_config_dir }}/nvim"
+    - "{{ dotfiles_system_user_config_dir }}/nvim/lua"
+    - "{{ dotfiles_system_user_local_share_dir }}/nvim"
+    - "{{ dotfiles_system_user_local_share_dir }}/nvim/lazy"
+  loop_control:
+    loop_var: __item
+
+- name: Install Neovim Lua configuration
+  ansible.builtin.copy:
+    src: files/nvim/lua/
+    dest: "{{ dotfiles_system_user_config_dir }}/nvim/lua/"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Generate Neovim init.lua
+  ansible.builtin.template:
+    src: nvim-init.lua.j2
+    dest: "{{ dotfiles_system_user_config_dir }}/nvim/init.lua"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0644"
+
+- name: Install Neovim plugin lockfile
+  ansible.builtin.copy:
+    src: files/nvim/lazy-lock.json
+    dest: "{{ dotfiles_system_user_config_dir }}/nvim/lazy-lock.json"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0644"
+
+- name: Install lazy.nvim plugin manager
+  become: true
+  become_user: "{{ dotfiles_system_username }}"
+  ansible.builtin.git:
+    repo: https://github.com/folke/lazy.nvim.git
+    dest: "{{ dotfiles_system_user_local_share_dir }}/nvim/lazy/lazy.nvim"
+    version: stable
+    depth: 1
+
+- name: Install Neovim plugins
+  become: true
+  become_user: "{{ dotfiles_system_username }}"
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/nvim
+      - --headless
+      - "+Lazy! sync"
+      - +qa
+  environment:
+    HOME: "{{ dotfiles_system_user_home_dir }}"
+    PATH: "{{ dotfiles_system_user_local_bin_dir }}:/usr/local/bin:/usr/local/go/bin:{{ ansible_env.PATH }}"
+  register: __nvim_lazy_sync
+  retries: 3
+  delay: 5
+  until: __nvim_lazy_sync.rc == 0
+  changed_when: true
+
+- name: Check ImageMagick magick binary
+  ansible.builtin.stat:
+    path: /usr/bin/magick
+  register: __nvim_imagemagick_magick
+
+- name: Install magick wrapper for ImageMagick 6
+  ansible.builtin.copy:
+    dest: "{{ dotfiles_system_user_local_bin_dir }}/magick"
+    owner: "{{ dotfiles_system_username }}"
+    group: "{{ dotfiles_system_user_group }}"
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      exec convert "$@"
+  when: not __nvim_imagemagick_magick.stat.exists
+
+- name: Install Material Icon Theme for Neovim
+  become: true
+  become_user: "{{ dotfiles_system_username }}"
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/nvim
+      - --headless
+      - "+RealIcons install"
+      - +qa
+  environment:
+    HOME: "{{ dotfiles_system_user_home_dir }}"
+    PATH: "{{ dotfiles_system_user_local_bin_dir }}:/usr/local/bin:/usr/local/go/bin:{{ ansible_env.PATH }}"
+  register: __nvim_real_icons
+  retries: 3
+  delay: 5
+  until: __nvim_real_icons.rc == 0
+  changed_when: true
+
+- name: Install Neovim language tools
+  become: true
+  become_user: "{{ dotfiles_system_username }}"
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/nvim
+      - --headless
+      - "+MasonToolsInstallSync"
+      - +qa
+  environment:
+    HOME: "{{ dotfiles_system_user_home_dir }}"
+    PATH: "{{ dotfiles_system_user_local_bin_dir }}:/usr/local/bin:/usr/local/go/bin:{{ ansible_env.PATH }}"
+  register: __nvim_mason_sync
+  retries: 3
+  delay: 5
+  until: __nvim_mason_sync.rc == 0
+  changed_when: true
+
+- name: Ensure Mason language tools are installed
+  ansible.builtin.stat:
+    path: "{{ dotfiles_system_user_local_share_dir }}/nvim/mason/bin/{{ __item }}"
+  register: __nvim_mason_bins
+  loop: "{{ dotfiles_nvim_mason_binaries }}"
+  loop_control:
+    loop_var: __item
+
+- name: Fail when Mason language tools are missing
+  ansible.builtin.assert:
+    that:
+      - __item.stat.exists
+    fail_msg: "Mason tool is missing: {{ __item.stat.path | default(__item.item) }}"
+  loop: "{{ __nvim_mason_bins.results }}"
+  loop_control:
+    loop_var: __item
+
+- name: Install Neovim Tree-sitter parsers
+  become: true
+  become_user: "{{ dotfiles_system_username }}"
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/nvim
+      - --headless
+      - "+lua require('nvim-treesitter').install({'bash','css','csv','dockerfile','go','gomod','gosum','hcl','helm','html','json','lua','markdown','markdown_inline','python','terraform','toml','tsv','vim','vimdoc','yaml'}):wait(300000)"
+      - +qa
+  environment:
+    HOME: "{{ dotfiles_system_user_home_dir }}"
+    PATH: "{{ dotfiles_system_user_local_bin_dir }}:/usr/local/bin:/usr/local/go/bin:{{ ansible_env.PATH }}"
+  register: __nvim_ts_sync
+  retries: 3
+  delay: 5
+  until: __nvim_ts_sync.rc == 0
+  changed_when: true

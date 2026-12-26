@@ -33,19 +33,59 @@ dotfiles_zshrc_source_files:
 
 dotfiles_tmux_theme: solarized-light
 
-dotfiles_vim_nerdtree_version: bc606c4
+dotfiles_nvim_version: 0.13.0
+dotfiles_nvim_theme: solarized-light
+dotfiles_tree_sitter_version: 0.27.3
+dotfiles_golang_version: 1.27.5
+dotfiles_npm_version: 11.6.2
+dotfiles_nvim_mason_binaries:
+  - ansible-language-server
+  - bash-language-server
+  - black
+  - gofumpt
+  - goimports
+  - gopls
+  - helm_ls
+  - lua-language-server
+  - prettier
+  - pyright-langserver
+  - ruff
+  - shellcheck
+  - shfmt
+  - stylua
+  - terraform-ls
+  - tflint
+  - vscode-css-language-server
+  - vscode-html-language-server
+  - vscode-json-language-server
+  - yaml-language-server
+  - yamllint
 
 dotfiles_eza_version: 0.23.5
 
-dotfiles_kitty_version: 0.47.4
+dotfiles_kitty_version: 0.50.0
 dotfiles_kitty_theme: solarized-light
-dotfiles_kitty_font_family: monospace
+dotfiles_kitty_font_family: JetBrainsMono Nerd Font
 dotfiles_kitty_font_size: 12
+dotfiles_nerd_font_version: 3.5.1
 dotfiles_kitty_window_columns: 120
 dotfiles_kitty_window_rows: 48
 dotfiles_kitty_window_padding: 15
 dotfiles_kitty_background_opacity: "0.94"
 dotfiles_kitty_background_image: false
+dotfiles_kitty_lantern_cursor: false
+
+dotfiles_slang_version: 2026.23.1
+dotfiles_slang_install_dir: /opt/shader-slang
+dotfiles_slang_arch: >-
+  {{
+    {
+      'x86_64': 'x86_64',
+      'amd64': 'x86_64',
+      'aarch64': 'aarch64',
+      'arm64': 'aarch64'
+    }.get(ansible_architecture, ansible_architecture)
+  }}
 
 dotfiles_k8s_kubectl_version: 1.29.1
 dotfiles_k8s_k9s_version: 0.32.3

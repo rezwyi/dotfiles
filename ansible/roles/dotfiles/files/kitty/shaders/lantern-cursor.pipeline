@@ -1,0 +1,7 @@
+# Source: https://github.com/kastormdz/kitty-lantern-cursor
+startgroup
+    animation_start cursor-trail-move
+    animation_stop 1300
+    animation_step 16
+    shaders lantern-cursor
+endgroup
