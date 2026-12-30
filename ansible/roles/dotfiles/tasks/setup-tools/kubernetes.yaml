@@ -31,7 +31,7 @@
 - name: Download k9s
   ansible.builtin.get_url:
     url: https://github.com/derailed/k9s/releases/download/v{{ dotfiles_k8s_k9s_version }}/k9s_Linux_amd64.tar.gz
-    dest: /tmp/k9s_Linux_amd64.tar.gz
+    dest: /tmp/k9s_Linux_amd64_v{{ dotfiles_k8s_k9s_version }}.tar.gz
     mode: "0644"
     timeout: 60
   register: __download_k9s
@@ -41,7 +41,7 @@
 
 - name: Install k9s
   ansible.builtin.unarchive:
-    src: /tmp/k9s_Linux_amd64.tar.gz
+    src: /tmp/k9s_Linux_amd64_v{{ dotfiles_k8s_k9s_version }}.tar.gz
     dest: /usr/local/bin
     remote_src: true
     owner: root

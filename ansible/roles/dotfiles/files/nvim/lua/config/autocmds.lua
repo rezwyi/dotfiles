@@ -13,6 +13,7 @@ vim.filetype.add({
     ["Chart.lock"] = "yaml",
   },
   pattern = {
+    [".*%.ya?ml%.j2"] = "yaml",
     [".*/templates/.*%.ya?ml"] = "helm",
     [".*/templates/.*%.tpl"] = "helm",
     [".*/templates/.*%.txt"] = "helm",
@@ -84,11 +85,66 @@ autocmd({ "BufEnter", "FocusGained", "TermClose" }, {
   end,
 })
 
+-- Terminal buffers are not editable in Normal mode. Enter Terminal-mode so
+-- :terminal / :split | terminal can accept input immediately.
+autocmd({ "TermOpen", "BufEnter" }, {
+  group = augroup,
+  callback = function()
+    vim.schedule(function()
+      if vim.bo.buftype ~= "terminal" then
+        return
+      end
+      if vim.api.nvim_get_mode().mode == "t" then
+        return
+      end
+      if vim.bo.channel == 0 then
+        return
+      end
+      vim.cmd.startinsert()
+    end)
+  end,
+})
+
+autocmd("BufWritePre", {
+  group = augroup,
+  callback = function(args)
+    require("config.eol").ensure(args.buf)
+  end,
+})
+
+autocmd("QuitPre", {
+  group = augroup,
+  callback = function()
+    require("config.neotree").remember_quit()
+  end,
+})
+
+autocmd("WinClosed", {
+  group = augroup,
+  callback = function(args)
+    require("config.nvimdiff").on_win_closed(args.match)
+    vim.schedule(function()
+      require("config.neotree").restore_file_window()
+    end)
+  end,
+})
+
+autocmd("VimLeavePre", {
+  group = augroup,
+  callback = function()
+    require("config.neotree").mark_leaving()
+  end,
+})
+
 autocmd("VimEnter", {
   group = augroup,
   callback = function()
     if vim.fn.argc(-1) == 1 and vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
       vim.cmd.cd(vim.fn.argv(0))
     end
+
+    vim.schedule(function()
+      require("config.startup").open()
+    end)
   end,
 })

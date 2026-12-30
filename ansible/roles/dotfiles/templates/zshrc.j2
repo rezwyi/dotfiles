@@ -12,14 +12,24 @@ export PATH=/usr/local/go/bin:$GOPATH/bin:$HOME/.local/share/nvim/mason/bin:$HOM
 export PLATFORM="linux"
 export PY_COLORS=1
 export PYTHONDONTWRITEBYTECODE=1
-# Keep Kitty and tmux terminal identity so graphics, undercurl and OSC 52 work.
-if [[ -n "${TMUX:-}" ]]; then
-  :
-elif [[ -n "${KITTY_WINDOW_ID:-}" || "${TERM}" == "xterm-kitty" ]]; then
-  export TERM=xterm-kitty
-else
-  export TERM="${TERM:-xterm-256color}"
+# Keep Kitty and tmux terminal identity when this host actually has that terminfo.
+if [[ -z "${TMUX:-}" ]]; then
+  if [[ -n "${KITTY_WINDOW_ID:-}" || "${TERM}" == "xterm-kitty" ]]; then
+    if (( ! $+commands[infocmp] )) || infocmp -- xterm-kitty >/dev/null 2>&1; then
+      TERM=xterm-kitty
+    fi
+  elif [[ -z "${TERM:-}" ]]; then
+    TERM=xterm-256color
+  fi
 fi
+if (( $+commands[infocmp] )) && ! infocmp -- "${TERM:-}" >/dev/null 2>&1; then
+  if infocmp -- xterm-256color >/dev/null 2>&1; then
+    TERM=xterm-256color
+  elif infocmp -- xterm >/dev/null 2>&1; then
+    TERM=xterm
+  fi
+fi
+export TERM
 export COLORTERM=truecolor
 
 # Set name of the theme to load.
@@ -46,3 +56,12 @@ source $ZSH/oh-my-zsh.sh
 {% for __sf in dotfiles_zshrc_source_files %}
 [[ -f "${HOME}/{{ __sf }}" ]] && source "${HOME}/{{ __sf }}"
 {% endfor %}
+
+# SSH forwards TERM, but not Kitty's private TERMINFO database.
+ssh() {
+  if [[ "${TERM}" == "xterm-kitty" ]]; then
+    TERM=xterm-256color command ssh "$@"
+  else
+    command ssh "$@"
+  fi
+}

@@ -2,6 +2,11 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 vim.g.dotfiles_nvim_theme = "{{ dotfiles_nvim_theme }}"
 vim.g.dotfiles_keep_neotree = true
+vim.g.dotfiles_nvim_startup_files = {
+{% for path in dotfiles_nvim_startup_files %}
+  {{ path | tojson }},
+{% endfor %}
+}
 
 require("config.options")
 require("config.autocmds")

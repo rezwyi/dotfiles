@@ -17,10 +17,10 @@ background_image_layout cscaled
 background_tint 0.94
 {% endif %}
 
-{% if dotfiles_kitty_lantern_cursor %}
 ## Cursor
 ##
 cursor_shape block
+{% if dotfiles_kitty_lantern_cursor %}
 cursor_trail 30
 cursor_trail_start_threshold 0
 cursor_trail_decay 0.1 0.4
@@ -37,7 +37,7 @@ tab_powerline_style slanted
 ##
 term xterm-kitty
 editor nvim
-shell_integration enabled
+shell_integration enabled no-cursor
 copy_on_select clipboard
 clipboard_control write-clipboard write-primary read-clipboard read-primary
 allow_hyperlinks yes
@@ -78,8 +78,8 @@ map alt+l kitten relative_resize.py right 3
 # Solarized Dark
 foreground #839496
 background #002b36
-selection_foreground #93a1a1
-selection_background #073642
+selection_foreground #fdf6e3
+selection_background #586e75
 cursor #839496
 cursor_text_color #002b36
 {% else %}

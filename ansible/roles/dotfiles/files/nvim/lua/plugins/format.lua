@@ -41,11 +41,15 @@ return {
         },
       },
       format_on_save = function(bufnr)
+        local function ensure_trailing_blank_line()
+          require("config.eol").ensure(bufnr)
+        end
+
         local filetype = vim.bo[bufnr].filetype
         if filetype == "helm" or filetype == "csv" then
-          return
+          return nil, ensure_trailing_blank_line
         end
-        return { timeout_ms = 3000, lsp_format = "fallback" }
+        return { timeout_ms = 3000, lsp_format = "fallback" }, ensure_trailing_blank_line
       end,
     },
   },

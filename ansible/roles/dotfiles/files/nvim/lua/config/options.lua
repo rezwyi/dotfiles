@@ -1,4 +1,3 @@
--- Reused from the previous Vim defaults, adapted for Neovim.
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 vim.opt.backup = false
@@ -8,8 +7,7 @@ vim.opt.smartcase = true
 vim.opt.incsearch = true
 vim.opt.history = 4096
 vim.opt.number = true
-vim.opt.relativenumber = true
-vim.opt.ruler = true
+vim.opt.relativenumber = false
 vim.opt.expandtab = true
 vim.opt.shiftwidth = 2
 vim.opt.tabstop = 2
@@ -22,6 +20,8 @@ vim.opt.smartindent = true
 vim.opt.backspace = { "indent", "eol", "start" }
 vim.opt.clipboard = "unnamedplus"
 vim.opt.showcmd = true
+vim.opt.showmode = false
+vim.opt.ruler = false
 vim.opt.laststatus = 3
 vim.opt.swapfile = false
 vim.opt.cursorline = true
@@ -35,13 +35,13 @@ vim.opt.startofline = false
 vim.opt.wildmenu = true
 vim.opt.wildmode = { "longest:full", "full" }
 vim.opt.wildignore:append({
-  ".DS_Store",
-  "*.jpg",
-  "*.png",
-  "*.gif",
-  "node_modules/**",
-  "vendor/bundle/**",
-  ".git/**",
+	".DS_Store",
+	"*.jpg",
+	"*.png",
+	"*.gif",
+	"node_modules/**",
+	"vendor/bundle/**",
+	".git/**",
 })
 
 vim.opt.termguicolors = true
@@ -70,9 +70,9 @@ vim.opt.sessionoptions = { "buffers", "curdir", "tabpages", "winsize", "help", "
 
 -- Mason tools used by LSP, formatters and linters.
 vim.env.PATH = table.concat({
-  vim.fn.stdpath("data") .. "/mason/bin",
-  vim.fn.expand("$HOME/.local/bin"),
-  "/usr/local/go/bin",
-  vim.fn.expand("$HOME/.go/bin"),
-  vim.env.PATH,
+	vim.fn.stdpath("data") .. "/mason/bin",
+	vim.fn.expand("$HOME/.local/bin"),
+	"/usr/local/go/bin",
+	vim.fn.expand("$HOME/.go/bin"),
+	vim.env.PATH,
 }, ":")

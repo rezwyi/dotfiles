@@ -1,8 +1,13 @@
 return {
   {
     "nvim-tree/nvim-web-devicons",
-    lazy = true,
+    lazy = false,
+    priority = 900,
     opts = { default = true },
+    config = function(_, opts)
+      require("nvim-web-devicons").setup(opts)
+      require("config.theme").apply(vim.g.dotfiles_nvim_theme or "solarized-light")
+    end,
   },
   {
     "Mirsmog/real-icons.nvim",
@@ -17,7 +22,7 @@ return {
         neo_tree = true,
         telescope = true,
         bufferline = true,
-        lualine = true,
+        lualine = false,
       },
     },
   },
@@ -87,6 +92,18 @@ return {
         },
         use_libuv_file_watcher = true,
       },
+      git_status = {
+        window = {
+          mappings = {
+            ["<cr>"] = function(state)
+              require("config.nvimdiff").open_from_neotree(state)
+            end,
+            ["<2-LeftMouse>"] = function(state)
+              require("config.nvimdiff").open_from_neotree(state)
+            end,
+          },
+        },
+      },
     },
     config = function(_, opts)
       require("neo-tree").setup(opts)
@@ -98,15 +115,6 @@ return {
           end)
         end,
       })
-    end,
-  },
-  {
-    "nvim-lualine/lualine.nvim",
-    lazy = false,
-    priority = 900,
-    dependencies = { "nvim-tree/nvim-web-devicons", "Mirsmog/real-icons.nvim" },
-    config = function()
-      require("config.theme").apply(vim.g.dotfiles_nvim_theme or "solarized-light")
     end,
   },
   {
@@ -128,6 +136,9 @@ return {
         separator_style = "thin",
         show_buffer_close_icons = true,
         always_show_bufferline = true,
+        close_command = function(buf)
+          require("config.neotree").close_buffer(buf)
+        end,
       },
     },
   },

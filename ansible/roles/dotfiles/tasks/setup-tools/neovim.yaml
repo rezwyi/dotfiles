@@ -267,7 +267,7 @@
     argv:
       - /usr/local/bin/nvim
       - --headless
-      - "+lua require('nvim-treesitter').install({'bash','css','csv','dockerfile','go','gomod','gosum','hcl','helm','html','json','lua','markdown','markdown_inline','python','terraform','toml','tsv','vim','vimdoc','yaml'}):wait(300000)"
+      - "+lua require('nvim-treesitter').install({'bash','css','csv','dockerfile','go','gomod','gosum','hcl','helm','html','jinja','jinja_inline','json','lua','markdown','markdown_inline','python','terraform','toml','tsv','vim','vimdoc','yaml'}):wait(300000)"
       - +qa
   environment:
     HOME: "{{ dotfiles_system_user_home_dir }}"
