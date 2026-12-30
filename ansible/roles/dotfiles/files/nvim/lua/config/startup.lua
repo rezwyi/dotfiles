@@ -25,6 +25,10 @@ local function started_with_stdin()
 	return false
 end
 
+function M.started_with_directory()
+	return vim.fn.argc(-1) == 1 and vim.fn.isdirectory(vim.fn.argv(0)) == 1
+end
+
 local function listed_files()
 	local source = vim.g.dotfiles_nvim_startup_files
 	if type(source) ~= "table" then
@@ -57,6 +61,9 @@ end
 
 function M.open()
 	if #vim.api.nvim_list_uis() == 0 or vim.o.diff or started_with_stdin() then
+		return
+	end
+	if not M.started_with_directory() then
 		return
 	end
 

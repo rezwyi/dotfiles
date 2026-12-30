@@ -41,15 +41,16 @@ return {
         },
       },
       format_on_save = function(bufnr)
-        local function ensure_trailing_blank_line()
-          require("config.eol").ensure(bufnr)
-        end
+        -- Conform uses 'eol' to decide whether a formatter's trailing newline
+        -- is the file terminator or an extra blank line. Mark the buffer as
+        -- ending with a newline so format-on-save does not append one.
+        vim.bo[bufnr].endofline = true
 
         local filetype = vim.bo[bufnr].filetype
         if filetype == "helm" or filetype == "csv" then
-          return nil, ensure_trailing_blank_line
+          return nil
         end
-        return { timeout_ms = 3000, lsp_format = "fallback" }, ensure_trailing_blank_line
+        return { timeout_ms = 3000, lsp_format = "fallback" }
       end,
     },
   },

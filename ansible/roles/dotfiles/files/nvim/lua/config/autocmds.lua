@@ -1,6 +1,12 @@
 local autocmd = vim.api.nvim_create_autocmd
 local augroup = vim.api.nvim_create_augroup("dotfiles", { clear = true })
 
+-- Explorer stays automatic only for directory sessions. A file argument
+-- should open that file alone, without neo-tree taking over the layout.
+if not require("config.startup").started_with_directory() then
+  vim.g.dotfiles_keep_neotree = false
+end
+
 vim.filetype.add({
   extension = {
     gotmpl = "helm",
@@ -105,13 +111,6 @@ autocmd({ "TermOpen", "BufEnter" }, {
   end,
 })
 
-autocmd("BufWritePre", {
-  group = augroup,
-  callback = function(args)
-    require("config.eol").ensure(args.buf)
-  end,
-})
-
 autocmd("QuitPre", {
   group = augroup,
   callback = function()
@@ -139,7 +138,7 @@ autocmd("VimLeavePre", {
 autocmd("VimEnter", {
   group = augroup,
   callback = function()
-    if vim.fn.argc(-1) == 1 and vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
+    if require("config.startup").started_with_directory() then
       vim.cmd.cd(vim.fn.argv(0))
     end
 
