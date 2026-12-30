@@ -89,7 +89,7 @@
   },
   "nvim-treesitter": {
     "branch": "main",
-    "commit": "8ba77e79d8d734ac2184bfee0aaff397d3eb7f49"
+    "commit": "a8431a648b04037e054facbc59e6f16d352aebc8"
   },
   "nvim-web-devicons": {
     "branch": "master",

@@ -29,6 +29,7 @@ dotfiles_dist_packages:
   - npm
   - openvpn
   - python3-pynvim
+  - python3-tk
   - ripgrep
   - shellcheck
   - tcpdump
@@ -39,3 +40,4 @@ dotfiles_dist_packages:
   - wireshark
   - xsel
   - zsh
+
