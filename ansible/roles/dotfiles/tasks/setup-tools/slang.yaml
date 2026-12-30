@@ -1,0 +1,132 @@
+---
+- name: Check whether Ubuntu provides slang-compiler
+  ansible.builtin.command:
+    cmd: apt-cache show slang-compiler
+  register: __slang_compiler_pkg
+  changed_when: false
+  failed_when: false
+
+- name: Install slang-compiler from Ubuntu
+  ansible.builtin.apt:
+    name: slang-compiler
+    state: present
+  register: __slang_compiler_apt
+  failed_when: false
+  when: __slang_compiler_pkg.rc == 0
+
+- name: Check system slangc
+  ansible.builtin.shell: |
+    set -o pipefail
+    for __candidate in /usr/local/bin/slangc /usr/bin/slangc; do
+      if [ -x "$__candidate" ] && {
+        "$__candidate" -v >/dev/null 2>&1 \
+          || "$__candidate" -version >/dev/null 2>&1
+      }; then
+        printf '%s\n' "$__candidate"
+        exit 0
+      fi
+    done
+    exit 1
+  args:
+    executable: /bin/bash
+  register: __system_slangc
+  changed_when: false
+  failed_when: false
+
+- name: Ensure shader-slang install directory exists
+  ansible.builtin.file:
+    path: "{{ dotfiles_slang_install_dir }}"
+    owner: root
+    group: root
+    mode: "0755"
+    state: directory
+  when: __system_slangc.rc != 0
+
+- name: Read installed portable shader-slang version
+  ansible.builtin.slurp:
+    src: "{{ dotfiles_slang_install_dir }}/.version"
+  register: __portable_slang_version
+  failed_when: false
+  changed_when: false
+  when: __system_slangc.rc != 0
+
+- name: Stat portable shader-slang compiler
+  ansible.builtin.stat:
+    path: "{{ dotfiles_slang_install_dir }}/bin/slangc"
+  register: __portable_slangc
+  when: __system_slangc.rc != 0
+
+- name: Download portable shader-slang
+  ansible.builtin.get_url:
+    url: https://github.com/shader-slang/slang/releases/download/v{{ dotfiles_slang_version }}/slang-{{ dotfiles_slang_version }}-linux-{{dotfiles_slang_arch }}.tar.gz
+    dest: /tmp/slang-{{ dotfiles_slang_version }}-linux-{{ dotfiles_slang_arch }}.tar.gz
+    mode: "0644"
+    timeout: 180
+  register: __download_slang
+  until: __download_slang is succeeded
+  retries: 5
+  delay: 2
+  when:
+    - __system_slangc.rc != 0
+    - >-
+      (
+        not (__portable_slangc.stat.exists | default(false))
+        or (
+          (
+            (__portable_slang_version.content | b64decode | trim)
+            if __portable_slang_version.content is defined else ''
+          ) != (dotfiles_slang_version | string)
+        )
+      )
+
+- name: Install portable shader-slang
+  ansible.builtin.unarchive:
+    src: /tmp/slang-{{ dotfiles_slang_version }}-linux-{{ dotfiles_slang_arch }}.tar.gz
+    dest: "{{ dotfiles_slang_install_dir }}"
+    remote_src: true
+    owner: root
+    group: root
+  when:
+    - __system_slangc.rc != 0
+    - >-
+      (__download_slang is changed)
+      or (not (__portable_slangc.stat.exists | default(false)))
+
+- name: Write portable shader-slang version marker
+  ansible.builtin.copy:
+    content: "{{ dotfiles_slang_version }}\n"
+    dest: "{{ dotfiles_slang_install_dir }}/.version"
+    owner: root
+    group: root
+    mode: "0644"
+  when: __system_slangc.rc != 0
+
+- name: Install system slangc wrapper for portable shader-slang
+  ansible.builtin.copy:
+    content: |
+      #!/bin/sh
+      exec "{{ dotfiles_slang_install_dir }}/bin/slangc" "$@"
+    dest: /usr/local/bin/slangc
+    owner: root
+    group: root
+    mode: "0755"
+  when: __system_slangc.rc != 0
+
+- name: Ensure a working slangc is available
+  ansible.builtin.shell: |
+    set -o pipefail
+    for __candidate in /usr/local/bin/slangc /usr/bin/slangc; do
+      if [ -x "$__candidate" ] && {
+        "$__candidate" -v >/dev/null 2>&1 \
+          || "$__candidate" -version >/dev/null 2>&1
+      }; then
+        printf '%s\n' "$__candidate"
+        exit 0
+      fi
+    done
+    echo "slangc is required for kitty custom shaders" >&2
+    exit 1
+  args:
+    executable: /bin/bash
+  register: __verify_system_slangc
+  changed_when: false

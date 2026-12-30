@@ -47,11 +47,42 @@ dotfiles_k8s_kubectl_version: 1.37.1
 dotfiles_eza_version: 0.23.5
 dotfiles_testssl_sh_version: 3.2.4
 dotfiles_tmux_theme: solarized-dark
+dotfiles_nvim_version: 0.13.0
+dotfiles_nvim_theme: solarized-dark
+dotfiles_tree_sitter_version: 0.27.3
+dotfiles_golang_version: 1.27.5
+dotfiles_npm_version: 11.6.2
 dotfiles_kitty_version: 0.50.0
 dotfiles_kitty_theme: solarized-dark
+dotfiles_kitty_font_family: JetBrainsMono Nerd Font
 dotfiles_kitty_background_image: /path/to/image.jpg
 dotfiles_amnezia_vpn_version: 5.1.0.6
 ```
+
+## Neovim
+
+The role installs Neovim and deploys a ready-to-use config to `~/.config/nvim`.
+Switch themes with `:Theme solarized-dark`, `:Theme solarized-light`, `:Theme catppuccin`, `:Theme tokyonight` or `:Theme kanagawa`.
+
+File icons use the VS Code Material Icon Theme. In Kitty they are rendered as real images through the Kitty graphics protocol. Check the setup with `:RealIcons health`.
+
+Useful mappings:
+
+- `<C-n>` / `<leader>e` — file explorer
+- `<C-p>` / `<leader>ff` — find files
+- `<leader>fg` — live grep
+- `<leader>gd` — changed files (Diffview)
+- `<leader>gs` — git status in the explorer
+- `<leader>cf` — format buffer
+- `gd`, `gr`, `K` — LSP navigation
+- `<C-h/j/k/l>` — move between Neovim windows and Kitty or tmux panes
+- `<M-h/j/k/l>` — resize Neovim windows and Kitty or tmux panes
+
+Formatting runs on save. Git merge conflicts open with `git mergetool` via Diffview.
+
+## Kitty
+
+Kitty is the default terminal. The role installs JetBrainsMono Nerd Font, enables the graphics protocol, OSC 52 clipboard, undercurl, remote control over a local socket, and seamless split navigation with Neovim. Restart Kitty after the first apply so `listen_on` takes effect. For SSH sessions use `kitten ssh` so remote Neovim can talk to the local Kitty instance.
 
 ## Updating `requirements.txt`
 

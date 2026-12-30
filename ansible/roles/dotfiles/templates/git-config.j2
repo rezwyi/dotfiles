@@ -1,5 +1,6 @@
 [core]
   filemode = false
+  editor = nvim
 [user]
   name = {{ dotfiles_git_username }}
   email = {{ dotfiles_git_user_email }}
@@ -14,16 +15,22 @@
   smudge = git-lfs smudge -- %f
   process = git-lfs filter-process
   required = true
-[difftool "vimdiff"]
-  cmd = vimdiff \"$LOCAL\" \"$REMOTE\"
 [diff]
-  tool = vimdiff
+  tool = nvimdiff
 [difftool]
-  promt = false
+  prompt = false
+[difftool "nvimdiff"]
+  cmd = nvim -d \"$LOCAL\" \"$REMOTE\"
 [merge]
-  tool = vimdiff
+  tool = diffview
+  conflictstyle = diff3
 [mergetool]
   prompt = false
+  keepBackup = false
+[mergetool "diffview"]
+  cmd = nvim -n -c \"DiffviewOpen\" \"$MERGED\"
+[mergetool "nvimdiff"]
+  layout = LOCAL,BASE,REMOTE / MERGED
 [alias]
   co = checkout
   st = status

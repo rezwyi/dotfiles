@@ -1,0 +1,24 @@
+---
+- name: Download Go
+  ansible.builtin.get_url:
+    url: https://go.dev/dl/go{{ dotfiles_golang_version }}.linux-amd64.tar.gz
+    dest: /tmp/go{{ dotfiles_golang_version }}.linux-amd64.tar.gz
+    mode: "0644"
+    timeout: 60
+  register: __download_golang
+  until: __download_golang is succeeded
+  retries: 5
+  delay: 2
+
+- name: Remove previous Go installation
+  ansible.builtin.file:
+    path: /usr/local/go
+    state: absent
+
+- name: Install Go
+  ansible.builtin.unarchive:
+    src: /tmp/go{{ dotfiles_golang_version }}.linux-amd64.tar.gz
+    dest: /usr/local
+    remote_src: true
+    owner: root
+    group: root
